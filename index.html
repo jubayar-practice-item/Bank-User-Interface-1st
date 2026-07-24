@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Bank Details</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      background: #f0f4f8;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+      width: 100%;
+      max-width: 480px;
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: #4a4a4a;
+      color: #fff;
+      text-align: center;
+      padding: 18px 24px;
+      font-size: 1.3rem;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .balance-bar {
+      background: #ff9800;
+      color: #000;
+      padding: 16px 24px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .balance-bar span#amount {
+      font-size: 1.4rem;
+    }
+
+    .sections {
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .section-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: #555;
+      padding: 6px 10px;
+      background: #e8edf2;
+      border-radius: 6px;
+      width: fit-content;
+    }
+
+    .section input[type="number"] {
+      width: 100%;
+      padding: 13px 16px;
+      background: #dce8f5;
+      border: 2px solid #b5cee8;
+      border-radius: 8px;
+      font-size: 1rem;
+      color: #222;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .section input[type="number"]:focus {
+      border-color: #4a90d9;
+    }
+
+    .section input[type="number"]::placeholder {
+      color: #7a9ab8;
+    }
+
+    .btn-deposit {
+      width: 100%;
+      padding: 14px;
+      background: #00d400;
+      color: #000;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-deposit:hover { background: #00b800; }
+    .btn-deposit:active { transform: scale(0.98); }
+
+    .btn-withdraw {
+      width: 100%;
+      padding: 14px;
+      background: #e00000;
+      color: #fff;
+      font-size: 1.05rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      letter-spacing: 0.5px;
+    }
+
+    .btn-withdraw:hover { background: #b80000; }
+    .btn-withdraw:active { transform: scale(0.98); }
+
+    .divider {
+      border: none;
+      border-top: 1.5px solid #e5e9ef;
+    }
+
+    /* Toast notification */
+    #toast {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #333;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.35s ease;
+      z-index: 999;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    #toast.success { background: #1a7f37; }
+    #toast.error   { background: #c0392b; }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="card-header">Bank Details</div>
+
+  <div class="balance-bar">
+    Current Amount: ৳<span id="amount">0</span>
+  </div>
+
+  <div class="sections">
+
+    <!-- Deposit Section -->
+    <div class="section">
+      <div class="section-label">Deposit</div>
+      <input type="number" id="depositInput" placeholder="Enter Deposit Amount" min="1" />
+      <button class="btn-deposit" onclick="deposit()">Deposit</button>
+    </div>
+
+    <hr class="divider" />
+
+    <!-- Withdraw Section -->
+    <div class="section">
+      <div class="section-label">Withdraw</div>
+      <input type="number" id="withdrawInput" placeholder="Enter Withdraw Amount" min="1" />
+      <button class="btn-withdraw" onclick="withdraw()">Withdraw</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+  let currentAmount = 0;
+
+  function updateDisplay() {
+    document.getElementById('amount').textContent = currentAmount.toLocaleString('en-IN');
+  }
+
+  function showToast(message, type = 'success') {
+    const toast = document.getElementById('toast');
+    toast.textContent = message;
+    toast.className = 'show ' + type;
+    setTimeout(() => { toast.className = ''; }, 2800);
+  }
+
+  function deposit() {
+    const input = document.getElementById('depositInput');
+    const value = parseFloat(input.value);
+
+    if (!value || value <= 0) {
+      showToast('⚠️ Please enter a valid deposit amount.', 'error');
+      return;
+    }
+
+    currentAmount += value;
+    updateDisplay();
+    input.value = '';
+    showToast(`✅ ৳${value.toLocaleString('en-IN')} deposited successfully!`, 'success');
+  }
+
+  function withdraw() {
+    const input = document.getElementById('withdrawInput');
+    const value = parseFloat(input.value);
+
+    if (!value || value <= 0) {
+      showToast('⚠️ Please enter a valid withdrawal amount.', 'error');
+      return;
+    }
+
+    if (value > currentAmount) {
+      showToast('❌ Insufficient balance!', 'error');
+      return;
+    }
+
+    currentAmount -= value;
+    updateDisplay();
+    input.value = '';
+    showToast(`✅ ৳${value.toLocaleString('en-IN')} withdrawn successfully!`, 'success');
+  }
+
+  // Allow Enter key to trigger buttons
+  document.getElementById('depositInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') deposit();
+  });
+  document.getElementById('withdrawInput').addEventListener('keydown', e => {
+    if (e.key === 'Enter') withdraw();
+  });
+</script>
+
+</body>
+</html>
